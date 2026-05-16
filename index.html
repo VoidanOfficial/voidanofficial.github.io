@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>VoidStones Translator and Reversator</title>
+    <style>
+        body {
+            background: radial-gradient(circle at center, #110022 0%, #03000a 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            overflow-y: auto;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            filter: blur(150px);
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::before { background: #00ffcc; top: 20%; left: 25%; }
+        body::after { background: #8a2be2; bottom: 20%; right: 25%; }
+
+        .container {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 204, 0.15);
+            padding: 45px 40px;
+            border-radius: 28px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+            width: 480px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .container:hover {
+            border-color: rgba(0, 255, 204, 0.4);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 255, 204, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .ai-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, rgba(0, 255, 204, 0.1), rgba(138, 43, 226, 0.1));
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            color: #00ffcc;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            padding: 6px 16px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin: 0 0 8px 0;
+            background: linear-gradient(45deg, #00ffcc, #c300ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .lang-box {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        select {
+            background: #0d061a;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            padding: 10px 15px;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        textarea {
+            width: 100%;
+            height: 90px;
+            padding: 16px 22px;
+            font-size: 16px;
+            box-sizing: border-box;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(5, 2, 15, 0.7);
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+            resize: none;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            border-color: #00ffcc;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.25);
+        }
+
+        .translate-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #8a2be2, #4b0082);
+            color: white;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .translate-btn:hover {
+            box-shadow: 0 0 25px rgba(138, 43, 226, 0.6);
+            transform: scale(1.01);
+        }
+
+        .output-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .output-title {
+            font-size: 12px;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .output-text {
+            font-size: 22px;
+            color: #00ffcc;
+            text-shadow: 0 0 12px rgba(0, 255, 204, 0.5);
+            margin: 0 0 20px 0;
+            word-break: break-word;
+            font-weight: 600;
+            min-height: 35px;
+        }
+
+        .github-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            margin-top: 35px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .github-btn:hover {
+            background: #00ffcc;
+            color: #050010;
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.4);
+        }
+
+        .footer-brand {
+            margin-top: 30px;
+            font-size: 11px;
+            color: #444;
+            letter-spacing: 2px;
+        }
+
+        .footer-link { color: #666; text-decoration: none; }
+        .footer-link:hover { color: #00ffcc; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="ai-badge">Сделано ИИ</div>
+
+        <h1>Fighting Void</h1>
+        <div class="subtitle">Нейросетевой перевод и реверс // Степан</div>
+        
+        <div class="lang-box">
+            <select id="langFrom">
+                <option value="ru" selected>Из: Русский</option>
+                <option value="en">Из: Английский</option>
+                <option value="ar">Из: Арабский</option>
+                <option value="es">Из: Испанский</option>
+            </select>
+            <select id="langTo">
+                <option value="en" selected>В: Английский</option>
+                <option value="ar">В: Арабский</option>
+                <option value="ru">В: Русский</option>
+                <option value="es">В: Испанский</option>
+            </select>
+        </div>
+
+        <textarea id="myInput" placeholder="Пиши абсолютно любой текст для ИИ-перевода..."></textarea>
+        <button class="translate-btn" id="translateBtn">Активировать ИИ-перевод</button>
+
+        <div class="output-section">
+            <div class="output-title">Результат глобального перевода:</div>
+            <p class="output-text" id="translatedResult">...</p>
+
+            <div class="output-title">Зеркальный реверс текста:</div>
+            <p class="output-text" id="reversedResult">...</p>
+        </div>
+
+        <a href="https://github.com" target="_blank" class="github-btn">
+            <svg height="20" width="20" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
+            </svg>
+            Открыть репозиторий GitHub
+        </a>
+
+        <div class="footer-brand">
+            Разработка: <a href="https://github.com" target="_blank" class="footer-link">rubyseverywhere</a> // VoidStones, Inc.
+        </div>
+    </div>
+
+    <script>
+        const inputField = document.getElementById('myInput');
+        const translateBtn = document.getElementById('translateBtn');
+        const reversedResult = document.getElementById('reversedResult');
+        const translatedResult = document.getElementById('translatedResult');
+        const langFrom = document.getElementById('langFrom');
+        const langTo = document.getElementById('langTo');
+
+        inputField.addEventListener('input', function() {
+            let inputText = inputField.value;
+            let reversedText = inputText.split('').reverse().join('');
+            reversedResult.textContent = reversedText || '...';
+        });
+
+        translateBtn.addEventListener('click', async function() {
+            let text = inputField.value.trim();
+            if (!text) return;
+
+            translatedResult.textContent = 'Квантовое ИИ-вычисление...';
+            let from = langFrom.value;
+            let to = langTo.value;
+
+            let primaryUrl = `https://translated.net{encodeURIComponent(text)}&langpair=${from}|${to}`;
+            let backupUrl = `https://googleapis.com{from}&tl=${to}&dt=t&q=${encodeURIComponent(text)}`;
+
+            try {
+                let response = await fetch(primaryUrl);
+                let data = await response.json();
+                if (data && data.responseData && data.responseData.translatedText) {
+                    translatedResult.textContent = data.responseData.translatedText;
+                    return;
+                }
+                throw new Error("Empty response");
+            } catch (error) {
+                console.warn("Переключение на резервный квантовый сервер...");
+                try {
+                    let response = await fetch(backupUrl);
+                    let data = await response.json();
+                    if (data && data[0] && data[0][0] && data[0][0][0]) {
+                        translatedResult.textContent = data[0][0][0];
+                    } else {
+                        translatedResult.textContent = 'Ошибка дешифровки.';
+                    }
+                } catch (backupError) {
+                    translatedResult.textContent = 'Локальный запуск заблокирован. Залей на GitHub Pages!';
+                    console.error(backupError);
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
